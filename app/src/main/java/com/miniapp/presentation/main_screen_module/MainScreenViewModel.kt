@@ -33,6 +33,7 @@ sealed interface Effect {
 data class ScreenState(
     val posts: List<PostWithAuthor> = emptyList(),
     val isLoading: Boolean = false,
+    val isError: Boolean = false,
 )
 
 @HiltViewModel
@@ -81,16 +82,28 @@ class MainScreenViewModel @Inject constructor(private val repository: Repository
             if (_screenState.value.isLoading) return@launch
 
             _screenState.update {
-                it.copy(isLoading = true)
+                it.copy(
+                    isLoading = true,
+                    isError = false,
+                )
             }
 
-            repository.getAllPosts().onSuccess { posts ->
+            repository.getAllPosts()
+                .onSuccess { posts ->
                     _screenState.update {
-                        it.copy(posts = posts, isLoading = false)
+                        it.copy(
+                            posts = posts,
+                            isLoading = false,
+                            isError = false,
+                        )
                     }
-                }.onFailure {
+                }
+                .onFailure {
                     _screenState.update {
-                        it.copy(isLoading = false)
+                        it.copy(
+                            isLoading = false,
+                            isError = true,
+                        )
                     }
 
                     _effect.send(

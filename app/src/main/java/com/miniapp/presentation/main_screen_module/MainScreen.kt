@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,7 +72,10 @@ fun MainScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            AppTopBar(title = stringResource(R.string.posts_title))
+            AppTopBar(
+                title = stringResource(R.string.posts_title),
+                isRefreshInProgress = screenState.posts.isNotEmpty() && screenState.isLoading,
+            )
         },
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
@@ -85,17 +87,7 @@ fun MainScreen(
                 .padding(innerPadding)
         ) {
             when {
-                screenState.isLoading -> {
-                    CircularProgressIndicator()
-                }
-
-                !screenState.isLoading && screenState.posts.isEmpty() -> {
-                    LoadingError(onRetryClick = {
-                        mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
-                    })
-                }
-
-                else -> {
+                screenState.posts.isNotEmpty() -> {
                     LazyColumn(
                         state = lazyListState,
                         contentPadding = PaddingValues(AppDimens.screenPadding),
@@ -114,7 +106,28 @@ fun MainScreen(
                             )
                         }
                     }
+                    FeedActions(
+                        onRefreshButtonClicked = {
+                            mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
+                        },
+                        onScrollToTopButtonClicked = {
+                            mainScreenViewModel.submitAction(Action.OnScrollToTopButtonClick)
+                        },
+                        modifier = Modifier.align(alignment = Alignment.BottomEnd),
+                    )
+                }
 
+                screenState.isLoading -> {
+                    CircularProgressIndicator()
+                }
+
+                screenState.isError -> {
+                    LoadingError(onRetryClick = {
+                        mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
+                    })
+                }
+
+                else -> {
                     FeedActions(
                         onRefreshButtonClicked = {
                             mainScreenViewModel.submitAction(Action.OnRetryButtonClick)

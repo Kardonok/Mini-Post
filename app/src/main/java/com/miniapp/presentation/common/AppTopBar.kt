@@ -1,7 +1,11 @@
 package com.miniapp.presentation.common
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,14 +24,17 @@ import com.miniapp.presentation.theme.AppDimens
 fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
-    onBackClick: (() -> Unit)? = null
+    isRefreshInProgress: Boolean = false,
+    onBackClick: (() -> Unit)? = null,
 ) {
     TopAppBar(
         modifier = modifier.shadow(AppDimens.smallElevation),
-        title = { Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge
-        ) },
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+            )
+        },
         navigationIcon = {
             if (onBackClick != null) {
                 IconButton(onClick = onBackClick) {
@@ -37,6 +44,15 @@ fun AppTopBar(
                     )
                 }
             }
-        }
+        },
+        actions = {
+            if (isRefreshInProgress) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(AppDimens.spacingLarge),
+                    strokeWidth = AppDimens.dividerThickness,
+                )
+                Spacer(modifier = Modifier.width(AppDimens.spacingLarge))
+            }
+        },
     )
 }
