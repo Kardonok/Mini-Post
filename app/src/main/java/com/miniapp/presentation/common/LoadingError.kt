@@ -1,5 +1,6 @@
 package com.miniapp.presentation.common
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -10,28 +11,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.miniapp.R
+import com.miniapp.presentation.theme.AppDimens
 
 @Composable
 fun LoadingError(
     onRetryClick: () -> Unit,
     modifier: Modifier = Modifier,
-    message: String = "Ошибка загрузки"
+    @StringRes messageResId: Int = R.string.loading_error
 ) {
     Column(
-        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(AppDimens.spacingSmall),
+        modifier = modifier,
     ) {
         Icon(
             imageVector = Icons.Default.ErrorOutline,
-            contentDescription = null
+            contentDescription = null,
         )
 
-        Text(text = message)
+        Text(text = stringResource(messageResId))
 
         Button(onClick = onRetryClick) {
-            Text(text = "Повторить")
+            Text(text = stringResource(R.string.retry))
         }
     }
 }

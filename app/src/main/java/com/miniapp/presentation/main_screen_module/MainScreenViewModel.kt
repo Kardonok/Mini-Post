@@ -1,7 +1,9 @@
 package com.miniapp.presentation.main_screen_module
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.miniapp.R
 import com.miniapp.network.PostWithAuthor
 import com.miniapp.network.Repository
 import com.miniapp.presentation.main_screen_module.Effect.*
@@ -23,7 +25,7 @@ sealed interface Action {
 }
 
 sealed interface Effect {
-    data class ShowError(val message: String) : Effect
+    data class ShowError(@StringRes val messageResId: Int) : Effect
     data class NavigateToDetails(val postId: Int) : Effect
     data object ScrollToTop : Effect
 }
@@ -92,7 +94,7 @@ class MainScreenViewModel @Inject constructor(private val repository: Repository
                     }
 
                     _effect.send(
-                        Effect.ShowError("Не удалось загрузить публикации")
+                        Effect.ShowError(R.string.error_loading_posts)
                     )
                 }
         }

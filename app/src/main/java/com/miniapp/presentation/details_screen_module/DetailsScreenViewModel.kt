@@ -1,7 +1,9 @@
 package com.miniapp.presentation.details_screen_module
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.miniapp.R
 import com.miniapp.network.Repository
 import com.miniapp.network.response_structure.Comment
 import com.miniapp.network.response_structure.Post
@@ -25,7 +27,7 @@ sealed interface Action {
 }
 
 sealed interface Effect {
-    data class ShowError(val message: String) : Effect
+    data class ShowError(@StringRes val messageResId: Int) : Effect
     data object NavigateToMainScreen : Effect
 }
 
@@ -35,9 +37,7 @@ data class ScreenState(
     val isLoading: Boolean = false,
 )
 
-@HiltViewModel(
-    assistedFactory = DetailsScreenViewModel.Factory::class
-)
+@HiltViewModel(assistedFactory = DetailsScreenViewModel.Factory::class)
 class DetailsScreenViewModel @AssistedInject constructor(
     @Assisted private val postId: Int,
     private val repository: Repository
@@ -102,11 +102,11 @@ class DetailsScreenViewModel @AssistedInject constructor(
             }
 
             if (post.isFailure) {
-                _effect.send(Effect.ShowError("Не удалось загрузить публикацию"))
+                _effect.send(Effect.ShowError(R.string.error_loading_post))
             }
 
             if (comments.isFailure) {
-                _effect.send(Effect.ShowError("Не удалось загрузить комментарии"))
+                _effect.send(Effect.ShowError(R.string.error_loading_comments))
             }
         }
     }

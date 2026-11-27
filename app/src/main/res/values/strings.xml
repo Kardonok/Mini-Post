@@ -1,3 +1,20 @@
 <resources>
-    <string name="app_name">MiniApp</string>
+    <string name="app_name">Mini Post</string>
+
+    <string name="posts_title">All posts</string>
+    <string name="post_title">Post</string>
+    <string name="comments_title">Comments</string>
+
+    <string name="unknown_user">Unknown user</string>
+
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="scroll_to_top">Scroll to top</string>
+
+    <string name="loading_error">Loading error</string>
+    <string name="retry">Retry</string>
+
+    <string name="error_loading_posts">Failed to load posts</string>
+    <string name="error_loading_post">Failed to load post</string>
+    <string name="error_loading_comments">Failed to load comments</string>
 </resources>
