@@ -1,46 +1,46 @@
 package com.miniapp.presentation.main_screen_module
 
 import android.widget.Toast
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.miniapp.R
 import com.miniapp.network.PostWithAuthor
+import com.miniapp.presentation.common.AppTopBar
 import com.miniapp.presentation.common.LoadingError
+import com.miniapp.presentation.theme.AppDimens
 
 @Composable
 fun MainScreen(
@@ -49,9 +49,7 @@ fun MainScreen(
     mainScreenViewModel: MainScreenViewModel = hiltViewModel()
 ) {
     val screenState by mainScreenViewModel.screenState.collectAsStateWithLifecycle()
-
     val lazyListState = rememberLazyListState()
-
     val context = LocalContext.current
 
     LaunchedEffect(mainScreenViewModel) {
@@ -62,9 +60,7 @@ fun MainScreen(
                 }
 
                 is Effect.ShowError -> {
-                    Toast.makeText(
-                        context, effect.message, Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(context, effect.messageResId, Toast.LENGTH_SHORT).show()
                 }
 
                 Effect.ScrollToTop -> {
@@ -74,40 +70,61 @@ fun MainScreen(
         }
     }
 
-    Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
-        when {
-            screenState.isLoading -> {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            AppTopBar(title = stringResource(R.string.posts_title))
+        },
+        modifier = modifier.fillMaxSize(),
+    ) { innerPadding ->
 
-            !screenState.isLoading && screenState.posts.isEmpty() -> {
-                LoadingError(onRetryClick = {
-                    mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
-                })
-            }
-
-            else -> {
-                LazyColumn(
-                    modifier = modifier.fillMaxSize(),
-                    state = lazyListState,
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(
-                        items = screenState.posts, key = { it.post.id }) { postWithAuthor ->
-                        PostItem(postWithAuthor = postWithAuthor, onPostClick = {
-                            mainScreenViewModel.submitAction(Action.OnPostClick(postWithAuthor.post.id))
-                        })
-                    }
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            when {
+                screenState.isLoading -> {
+                    CircularProgressIndicator()
                 }
 
-                FeedActions(
-                    modifier = Modifier.align(alignment = Alignment.BottomEnd),
-                    onRefreshButtonClicked = { mainScreenViewModel.submitAction(Action.OnRetryButtonClick) },
-                    onScrollToTopButtonClicked = { mainScreenViewModel.submitAction(Action.OnScrollToTopButtonClick) },
-                )
+                !screenState.isLoading && screenState.posts.isEmpty() -> {
+                    LoadingError(onRetryClick = {
+                        mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
+                    })
+                }
+
+                else -> {
+                    LazyColumn(
+                        state = lazyListState,
+                        contentPadding = PaddingValues(AppDimens.screenPadding),
+                        verticalArrangement = Arrangement.spacedBy(AppDimens.spacingMedium),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(
+                            items = screenState.posts, key = { it.post.id }) { postWithAuthor ->
+                            PostItem(
+                                postWithAuthor = postWithAuthor,
+                                onPostClick = {
+                                    mainScreenViewModel.submitAction(
+                                        Action.OnPostClick(postWithAuthor.post.id)
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    FeedActions(
+                        onRefreshButtonClicked = {
+                            mainScreenViewModel.submitAction(Action.OnRetryButtonClick)
+                        },
+                        onScrollToTopButtonClicked = {
+                            mainScreenViewModel.submitAction(Action.OnScrollToTopButtonClick)
+                        },
+                        modifier = Modifier.align(alignment = Alignment.BottomEnd),
+                    )
+                }
             }
         }
     }
@@ -119,41 +136,45 @@ fun PostItem(
     onPostClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(16.dp)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .clickable(onClick = onPostClick)
-            .border(2.dp, Color.Black, shape)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+    Surface(
+        onClick = onPostClick,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = postWithAuthor.post.body,
-            modifier = Modifier.fillMaxWidth(),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier.padding(AppDimens.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(AppDimens.spacingSmall),
         ) {
             Text(
-                text = postWithAuthor.post.title,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Start,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                text = postWithAuthor.post.body,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
             )
 
-            Text(
-                text = postWithAuthor.username,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(AppDimens.spacingSmall),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = postWithAuthor.post.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.Start,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+
+                Text(
+                    text = postWithAuthor.username ?: stringResource(R.string.unknown_user),
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -162,15 +183,39 @@ fun PostItem(
 fun FeedActions(
     modifier: Modifier = Modifier,
     onRefreshButtonClicked: () -> Unit,
-    onScrollToTopButtonClicked: () -> Unit
+    onScrollToTopButtonClicked: () -> Unit,
 ) {
-    Column(modifier = modifier.padding(16.dp)) {
-        FilledIconButton(onClick = onRefreshButtonClicked, modifier = Modifier.size(50.dp)) {
-            Icon(Icons.Default.Refresh, contentDescription = "refresh")
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-        FilledIconButton(onClick = onScrollToTopButtonClicked, modifier = Modifier.size(50.dp)) {
-            Icon(Icons.Default.ArrowUpward, contentDescription = "uplift")
-        }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(AppDimens.spacingMedium),
+        modifier = modifier.padding(AppDimens.screenPadding),
+    ) {
+        FeedActionButton(
+            icon = Icons.Default.Refresh,
+            description = stringResource(R.string.refresh),
+            onClick = onRefreshButtonClicked,
+        )
+
+        FeedActionButton(
+            icon = Icons.Default.ArrowUpward,
+            description = stringResource(R.string.scroll_to_top),
+            onClick = onScrollToTopButtonClicked,
+        )
+    }
+}
+
+@Composable
+private fun FeedActionButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+) {
+    FilledIconButton(
+        onClick = onClick,
+        modifier = Modifier.size(AppDimens.actionButtonSize),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+        )
     }
 }

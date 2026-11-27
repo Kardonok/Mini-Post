@@ -11,7 +11,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 data class PostWithAuthor(
     val post: Post,
-    val username: String,
+    val username: String?,
 )
 
 @Singleton
@@ -29,7 +29,7 @@ class Repository @Inject constructor(
 
                 posts.map { post ->
                     PostWithAuthor(
-                        post = post, username = users[post.userId]?.username ?: "Unknown"
+                        post = post, username = users[post.userId]?.username
                     )
                 }
             }

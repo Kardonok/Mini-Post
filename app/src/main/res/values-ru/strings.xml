@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Mini Post</string>
+
+    <string name="posts_title">Все публикации</string>
+    <string name="post_title">Публикация</string>
+    <string name="comments_title">Комментарии</string>
+
+    <string name="unknown_user">Неизвестный пользователь</string>
+
+    <string name="back">Назад</string>
+    <string name="refresh">Обновить</string>
+    <string name="scroll_to_top">В начало списка</string>
+
+    <string name="loading_error">Ошибка загрузки</string>
+    <string name="retry">Повторить</string>
+
+    <string name="error_loading_posts">Не удалось загрузить публикации</string>
+    <string name="error_loading_post">Не удалось загрузить публикацию</string>
+    <string name="error_loading_comments">Не удалось загрузить комментарии</string>
+</resources>
