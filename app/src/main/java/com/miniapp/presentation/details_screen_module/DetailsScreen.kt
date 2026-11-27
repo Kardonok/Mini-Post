@@ -82,17 +82,7 @@ fun DetailsScreen(
                 .padding(innerPadding)
         ) {
             when {
-                screenState.isLoading -> {
-                    CircularProgressIndicator()
-                }
-
-                !screenState.isLoading && screenState.post == null -> {
-                    LoadingError(onRetryClick = {
-                        detailsScreenViewModel.submitAction(Action.OnRetryButtonClick)
-                    })
-                }
-
-                else -> {
+                screenState.post != null -> {
                     Column(
                         modifier = Modifier.fillMaxSize()
                     ) {
@@ -137,6 +127,16 @@ fun DetailsScreen(
                             }
                         }
                     }
+                }
+
+                screenState.isLoading -> {
+                    CircularProgressIndicator()
+                }
+
+                screenState.isError -> {
+                    LoadingError(onRetryClick = {
+                        detailsScreenViewModel.submitAction(Action.OnRetryButtonClick)
+                    })
                 }
             }
         }

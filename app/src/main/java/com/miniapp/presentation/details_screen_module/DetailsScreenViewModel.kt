@@ -35,6 +35,7 @@ data class ScreenState(
     val post: Post? = null,
     val comments: List<Comment> = emptyList(),
     val isLoading: Boolean = false,
+    val isError: Boolean = false,
 )
 
 @HiltViewModel(assistedFactory = DetailsScreenViewModel.Factory::class)
@@ -85,7 +86,12 @@ class DetailsScreenViewModel @AssistedInject constructor(
         viewModelScope.launch {
             if (_screenState.value.isLoading) return@launch
 
-            _screenState.update { it.copy(isLoading = true) }
+            _screenState.update {
+                it.copy(
+                    isLoading = true,
+                    isError = false,
+                )
+            }
 
             val postDeferred = async { repository.getPost(postId) }
             val commentsDeferred = async { repository.getAllComments(postId) }
@@ -93,20 +99,32 @@ class DetailsScreenViewModel @AssistedInject constructor(
             val post = postDeferred.await()
             val comments = commentsDeferred.await()
 
+            val isSuccess = post.isSuccess && comments.isSuccess
+
             _screenState.update {
-                it.copy(
-                    post = post.getOrNull() ?: it.post,
-                    comments = comments.getOrNull() ?: it.comments,
-                    isLoading = false
-                )
+                if (isSuccess) {
+                    it.copy(
+                        post = post.getOrThrow(),
+                        comments = comments.getOrThrow(),
+                        isLoading = false,
+                        isError = false,
+                    )
+                } else {
+                    it.copy(
+                        isLoading = false,
+                        isError = true,
+                    )
+                }
             }
 
-            if (post.isFailure) {
-                _effect.send(Effect.ShowError(R.string.error_loading_post))
-            }
+            when {
+                post.isFailure -> {
+                    _effect.send(Effect.ShowError(R.string.error_loading_post))
+                }
 
-            if (comments.isFailure) {
-                _effect.send(Effect.ShowError(R.string.error_loading_comments))
+                comments.isFailure -> {
+                    _effect.send(Effect.ShowError(R.string.error_loading_comments))
+                }
             }
         }
     }
